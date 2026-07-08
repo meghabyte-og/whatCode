@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>whatCode — Pattern Recognition Trainer</title>
+<style>
+:root{
+  --bg:#0d1117; --bg2:#161b22; --card:#1c2333; --card2:#232b3e;
+  --border:#2d3748; --text:#e6edf3; --muted:#8b949e;
+  --accent:#7c3aed; --accent2:#a78bfa; --green:#22c55e; --red:#ef4444;
+  --gold:#fbbf24; --easy:#22c55e; --medium:#f59e0b; --hard:#ef4444;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:none}
+/* ---------- header ---------- */
+header{display:flex;align-items:center;gap:16px;padding:14px 22px;background:var(--bg2);border-bottom:1px solid var(--border);flex-wrap:wrap;position:sticky;top:0;z-index:10}
+.logo{font-size:1.35rem;font-weight:800;background:linear-gradient(90deg,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:-.5px}
+.statchip{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:5px 14px;font-weight:700;font-size:.9rem}
+.statchip small{color:var(--muted);font-weight:500}
+#xpwrap{flex:1;min-width:160px;max-width:340px}
+.xpbar{height:10px;background:var(--card);border-radius:6px;overflow:hidden;border:1px solid var(--border)}
+.xpfill{height:100%;background:linear-gradient(90deg,var(--accent),#f472b6);border-radius:6px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.xplabel{font-size:.72rem;color:var(--muted);margin-top:3px;display:flex;justify-content:space-between}
+.tabs{display:flex;gap:8px;margin-left:auto}
+.tab{background:var(--card);color:var(--muted);border:1px solid var(--border);padding:7px 18px;border-radius:10px;font-weight:700;font-size:.9rem}
+.tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+/* ---------- controls ---------- */
+#controls{display:flex;gap:10px;padding:16px 22px;flex-wrap:wrap;align-items:center;max-width:980px;margin:0 auto}
+select{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:8px 12px;font-size:.9rem;font-family:inherit}
+.ctlbtn{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:8px 14px;font-size:.9rem;font-weight:600}
+.ctlbtn:hover{border-color:var(--accent2)}
+#deckinfo{color:var(--muted);font-size:.85rem;margin-left:auto}
+/* ---------- card ---------- */
+#stage{max-width:760px;margin:6px auto 40px;padding:0 18px}
+.scene{perspective:1400px}
+.flashcard{position:relative;width:100%;min-height:480px;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.4,.1,.2,1)}
+.flashcard.flipped{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--border);border-radius:22px;padding:26px 30px;display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(0,0,0,.45);overflow-y:auto}
+.face.back{transform:rotateY(180deg)}
+.cardtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.lcnum{color:var(--muted);font-weight:700;font-size:.95rem}
+.probname{font-size:1.45rem;font-weight:800;line-height:1.2}
+.badge{padding:3px 12px;border-radius:14px;font-size:.75rem;font-weight:800}
+.badge.Easy{background:rgba(34,197,94,.15);color:var(--easy)}
+.badge.Medium{background:rgba(245,158,11,.15);color:var(--medium)}
+.badge.Hard{background:rgba(239,68,68,.15);color:var(--hard)}
+.desc{font-size:1.02rem;line-height:1.6;color:#c9d4e0;margin-bottom:14px}
+.companies{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.co{font-size:.72rem;background:rgba(124,58,237,.14);color:var(--accent2);padding:3px 10px;border-radius:12px;font-weight:600}
+.hintbtn{align-self:flex-start;background:rgba(251,191,36,.12);color:var(--gold);border:1px dashed rgba(251,191,36,.5);border-radius:10px;padding:8px 16px;font-weight:700;font-size:.88rem;margin-bottom:14px}
+.hintbox{background:rgba(251,191,36,.08);border-left:3px solid var(--gold);border-radius:8px;padding:10px 14px;font-size:.92rem;color:#e8d9a8;margin-bottom:14px;display:none;font-family:Consolas,monospace}
+.guesslabel{font-weight:800;font-size:.95rem;margin:4px 0 10px;color:var(--accent2)}
+#options{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.opt{background:var(--bg2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px 8px;font-weight:600;font-size:.85rem;transition:all .15s}
+.opt:hover{border-color:var(--accent2);transform:translateY(-1px)}
+.opt.correct{background:rgba(34,197,94,.2);border-color:var(--green);color:var(--green)}
+.opt.wrong{background:rgba(239,68,68,.2);border-color:var(--red);color:var(--red);animation:shake .35s}
+.opt:disabled{cursor:default;opacity:.85}
+@keyframes shake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+#guessresult{margin-top:12px;font-weight:800;min-height:24px;font-size:.95rem}
+.flipbtn{margin-top:auto;background:linear-gradient(90deg,var(--accent),#9333ea);color:#fff;border-radius:12px;padding:13px;font-weight:800;font-size:1rem;width:100%;letter-spacing:.3px}
+.flipbtn:hover{filter:brightness(1.15)}
+/* back of card */
+.patterntag{display:inline-block;background:linear-gradient(90deg,var(--accent),#db2777);color:#fff;padding:6px 18px;border-radius:16px;font-weight:800;font-size:1rem;margin-right:8px}
+.subtag{display:inline-block;background:var(--bg2);border:1px solid var(--border);color:var(--accent2);padding:6px 14px;border-radius:16px;font-weight:700;font-size:.85rem}
+.backsec{margin-top:14px}
+.backsec h4{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:6px}
+.approach{font-size:.96rem;line-height:1.6;color:#c9d4e0}
+pre.pseudo{background:#0b0f16;border:1px solid var(--border);border-radius:12px;padding:14px 16px;font-family:Consolas,'Courier New',monospace;font-size:.88rem;line-height:1.55;color:#9fe8b8;overflow-x:auto;white-space:pre-wrap}
+.cx{display:flex;gap:14px;font-family:Consolas,monospace;font-size:.9rem}
+.cx span{background:var(--bg2);border:1px solid var(--border);padding:5px 12px;border-radius:8px;color:#93c5fd}
+a.lclink{color:var(--accent2);font-size:.85rem;text-decoration:none;font-weight:600}
+a.lclink:hover{text-decoration:underline}
+.ratebtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:auto;padding-top:16px}
+.rate{border-radius:12px;padding:13px 6px;font-weight:800;font-size:.92rem;color:#fff}
+.rate small{display:block;font-weight:500;font-size:.7rem;opacity:.85;margin-top:2px}
+.rate.no{background:#7f1d1d}.rate.no:hover{background:#991b1b}
+.rate.hard{background:#78350f}.rate.hard:hover{background:#92400e}
+.rate.easy{background:#14532d}.rate.easy:hover{background:#166534}
+/* toast + fx */
+#toast{position:fixed;top:74px;left:50%;transform:translateX(-50%) scale(.9);background:linear-gradient(90deg,var(--accent),#db2777);color:#fff;font-weight:800;padding:10px 26px;border-radius:24px;opacity:0;pointer-events:none;transition:all .3s;z-index:99;box-shadow:0 8px 30px rgba(124,58,237,.5)}
+#toast.show{opacity:1;transform:translateX(-50%) scale(1)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:98}
+/* ---------- stats ---------- */
+#statsview{max-width:860px;margin:10px auto 60px;padding:0 20px;display:none}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:26px}
+.bigstat{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;text-align:center}
+.bigstat .v{font-size:1.9rem;font-weight:800;background:linear-gradient(90deg,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bigstat .l{color:var(--muted);font-size:.8rem;margin-top:4px}
+h3.secttl{margin:26px 0 6px;font-size:1.05rem}
+p.sectsub{color:var(--muted);font-size:.84rem;margin-bottom:14px}
+.topicrow{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.topicrow .tname{width:190px;font-size:.88rem;font-weight:600;flex-shrink:0}
+.tbar{flex:1;height:14px;background:var(--card);border-radius:8px;overflow:hidden;border:1px solid var(--border)}
+.tfill{height:100%;border-radius:8px;transition:width .6s}
+.tpct{width:110px;text-align:right;font-size:.8rem;color:var(--muted);flex-shrink:0}
+.emptymsg{color:var(--muted);font-style:italic;padding:12px 0}
+@media(max-width:640px){
+  .flashcard{min-height:560px}
+  .tabs{margin-left:0;width:100%}
+  .topicrow .tname{width:130px;font-size:.78rem}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">⚡ whatCode</div>
+  <div class="statchip" title="Study on consecutive days to grow your streak">🔥 <span id="streak">0</span> <small>streak</small></div>
+  <div class="statchip">🏆 <small>Lv</small> <span id="level">1</span></div>
+  <div id="xpwrap">
+    <div class="xpbar"><div class="xpfill" id="xpfill" style="width:0%"></div></div>
+    <div class="xplabel"><span id="xptext">0 XP</span><span id="xpnext"></span></div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" id="tabStudy" onclick="showView('study')">Study</button>
+    <button class="tab" id="tabStats" onclick="showView('stats')">Stats</button>
+  </div>
+</header>
+
+<div id="studyview">
+  <div id="controls">
+    <select id="topicFilter" onchange="rebuildDeck()"><option value="all">All patterns</option></select>
+    <select id="diffFilter" onchange="rebuildDeck()">
+      <option value="all">All difficulties</option>
+      <option>Easy</option><option>Medium</option><option>Hard</option>
+    </select>
+    <button class="ctlbtn" onclick="toggleWeak()" id="weakbtn" title="Only problems you rated 'No clue' / 'Struggled' or guessed wrong">🎯 Weak spots</button>
+    <button class="ctlbtn" onclick="shuffleDeck()">🔀 Shuffle</button>
+    <span id="deckinfo"></span>
+  </div>
+  <div id="stage">
+    <div class="scene">
+      <div class="flashcard" id="card">
+        <div class="face front" id="front"></div>
+        <div class="face back" id="back"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="statsview"></div>
+<div id="toast"></div>
+<canvas id="confetti"></canvas>
+
+<script src="problems.js"></script>
+<script>
+/* ================= STATE ================= */
+const TOPICS = [...new Set(PROBLEMS.map(p => p.topic))];
+const LS_KEY = "whatcode_v1";
+const defaultState = () => ({ xp:0, streak:0, lastDay:null, cards:{}, topics:{} });
+let S = load();
+function load(){ try { return Object.assign(defaultState(), JSON.parse(localStorage.getItem(LS_KEY)) || {}); } catch(e){ return defaultState(); } }
+function save(){ localStorage.setItem(LS_KEY, JSON.stringify(S)); }
+function cardState(id){ if(!S.cards[id]) S.cards[id] = { box:0, seen:0, gotIt:0, guessRight:0, guessWrong:0 }; return S.cards[id]; }
+function topicState(t){ if(!S.topics[t]) S.topics[t] = { attempts:0, correct:0 }; return S.topics[t]; }
+
+/* ================= XP / LEVELS ================= */
+const levelFloor = lv => 50 * (lv-1) * lv;           // xp needed to REACH level lv
+function levelOf(xp){ let lv = 1; while(xp >= levelFloor(lv+1)) lv++; return lv; }
+function addXP(n){
+  const before = levelOf(S.xp);
+  S.xp += n; save();
+  toast("+" + n + " XP");
+  const after = levelOf(S.xp);
+  renderHeader();
+  if(after > before){
+    setTimeout(() => { toast("🎉 LEVEL " + after + "!"); confetti(160); sound("level"); }, 700);
+  }
+}
+function renderHeader(){
+  const lv = levelOf(S.xp), lo = levelFloor(lv), hi = levelFloor(lv+1);
+  document.getElementById("level").textContent = lv;
+  document.getElementById("streak").textContent = S.streak;
+  document.getElementById("xpfill").style.width = (100 * (S.xp - lo) / (hi - lo)) + "%";
+  document.getElementById("xptext").textContent = S.xp + " XP";
+  document.getElementById("xpnext").textContent = (hi - S.xp) + " to Lv" + (lv+1);
+}
+
+/* ================= STREAK ================= */
+function touchStreak(){
+  const today = new Date().toDateString();
+  if(S.lastDay === today) return;
+  const yesterday = new Date(Date.now() - 864e5).toDateString();
+  S.streak = (S.lastDay === yesterday) ? S.streak + 1 : 1;
+  S.lastDay = today; save(); renderHeader();
+  if(S.streak > 1) setTimeout(() => toast("🔥 " + S.streak + "-day streak!"), 1200);
+}
+
+/* ================= DECK ================= */
+let deck = [], idx = 0, weakOnly = false;
+function rebuildDeck(){
+  const t = document.getElementById("topicFilter").value;
+  const d = document.getElementById("diffFilter").value;
+  deck = PROBLEMS.filter(p =>
+    (t === "all" || p.topic === t) &&
+    (d === "all" || p.diff === d) &&
+    (!weakOnly || isWeak(p.id))
+  );
+  // unseen & low-mastery cards first, mastered ones last
+  deck.sort((a,b) => (cardState(a.id).box - cardState(b.id).box) || Math.random() - .5);
+  idx = 0;
+  renderCard();
+}
+function isWeak(id){ const c = S.cards[id]; return c && (c.box <= 1 && c.seen > 0 || c.guessWrong > c.guessRight); }
+function toggleWeak(){
+  weakOnly = !weakOnly;
+  document.getElementById("weakbtn").style.borderColor = weakOnly ? "var(--red)" : "var(--border)";
+  document.getElementById("weakbtn").style.color = weakOnly ? "var(--red)" : "var(--text)";
+  rebuildDeck();
+}
+function shuffleDeck(){ deck.sort(() => Math.random() - .5); idx = 0; renderCard(); }
+function nextCard(){ idx = (idx + 1) % deck.length; renderCard(); }
+
+/* ================= CARD RENDER ================= */
+let guessed = false;
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function renderCard(){
+  const card = document.getElementById("card");
+  card.classList.remove("flipped");
+  guessed = false;
+  const info = document.getElementById("deckinfo");
+  if(!deck.length){
+    document.getElementById("front").innerHTML = "<div class='desc' style='margin:auto;text-align:center'>No cards match these filters" + (weakOnly ? " — no weak spots here. Nice! 🎉" : ".") + "</div>";
+    document.getElementById("back").innerHTML = "";
+    info.textContent = "0 cards";
+    return;
+  }
+  const p = deck[idx];
+  info.textContent = "Card " + (idx+1) + " / " + deck.length;
+
+  // --- options: correct topic + 9 decoys, shuffled ---
+  const decoys = TOPICS.filter(t => t !== p.topic).sort(() => Math.random() - .5).slice(0, 9);
+  const opts = [p.topic, ...decoys].sort(() => Math.random() - .5);
+
+  document.getElementById("front").innerHTML =
+    "<div class='cardtop'><span class='lcnum'>#" + p.num + "</span>" +
+    "<span class='probname'>" + esc(p.title) + "</span>" +
+    "<span class='badge " + p.diff + "'>" + p.diff + "</span></div>" +
+    "<div class='desc'>" + esc(p.desc) + "</div>" +
+    "<div class='companies'>" + p.companies.map(c => "<span class='co'>" + esc(c) + "</span>").join("") + "</div>" +
+    "<button class='hintbtn' onclick=\"this.nextElementSibling.style.display='block';this.style.display='none'\">💡 Show example</button>" +
+    "<div class='hintbox'>" + esc(p.hint) + "</div>" +
+    "<div class='guesslabel'>🧠 What pattern solves this?</div>" +
+    "<div id='options'>" + opts.map(o =>
+       "<button class='opt' data-t=\"" + esc(o) + "\" onclick='guess(this)'>" + esc(o) + "</button>").join("") + "</div>" +
+    "<div id='guessresult'></div>" +
+    "<button class='flipbtn' onclick='flip()'>Flip for answer ↻</button>";
+
+  document.getElementById("back").innerHTML =
+    "<div class='cardtop'><span class='lcnum'>#" + p.num + "</span>" +
+    "<span class='probname'>" + esc(p.title) + "</span></div>" +
+    "<div><span class='patterntag'>" + esc(p.topic) + "</span><span class='subtag'>" + esc(p.sub) + "</span></div>" +
+    "<div class='backsec'><h4>Approach</h4><div class='approach'>" + esc(p.approach) + "</div></div>" +
+    "<div class='backsec'><h4>Pseudocode</h4><pre class='pseudo'>" + esc(p.pseudo) + "</pre></div>" +
+    "<div class='backsec'><h4>Complexity</h4><div class='cx'><span>⏱ " + esc(p.time) + "</span><span>💾 " + esc(p.space) + "</span></div></div>" +
+    "<div class='backsec'><a class='lclink' href='" + p.url + "' target='_blank'>Solve it on LeetCode ↗</a></div>" +
+    "<div class='ratebtns'>" +
+      "<button class='rate no' onclick='rate(0)'>😵 No clue<small>see it again soon</small></button>" +
+      "<button class='rate hard' onclick='rate(1)'>😅 Struggled<small>+5 XP</small></button>" +
+      "<button class='rate easy' onclick='rate(2)'>😎 Got it!<small>+10 XP</small></button>" +
+    "</div>";
+}
+function flip(){ document.getElementById("card").classList.toggle("flipped"); }
+
+/* ================= GUESSING ================= */
+function guess(btn){
+  if(guessed) return;
+  guessed = true;
+  const p = deck[idx], pick = btn.dataset.t;
+  const c = cardState(p.id), t = topicState(p.topic);
+  t.attempts++;
+  document.querySelectorAll(".opt").forEach(b => {
+    b.disabled = true;
+    if(b.dataset.t === p.topic) b.classList.add("correct");
+  });
+  const res = document.getElementById("guessresult");
+  if(pick === p.topic){
+    c.guessRight++; t.correct++;
+    res.textContent = "✅ Nailed it — it's " + p.topic + "!";
+    res.style.color = "var(--green)";
+    sound("correct"); confetti(60); addXP(10);
+  } else {
+    c.guessWrong++;
+    btn.classList.add("wrong");
+    res.textContent = "❌ It's actually " + p.topic + ". Flip to see why.";
+    res.style.color = "var(--red)";
+    sound("wrong"); addXP(1);
+  }
+  save(); touchStreak();
+}
+
+/* ================= RATING (back of card) ================= */
+function rate(score){
+  const p = deck[idx], c = cardState(p.id);
+  c.seen++;
+  if(score === 0){ c.box = 0; }
+  if(score === 1){ c.box = Math.min(5, c.box + 1); addXP(5); }
+  if(score === 2){ c.box = Math.min(5, c.box + 2); c.gotIt++; addXP(10); sound("correct"); confetti(40); }
+  save(); touchStreak();
+  setTimeout(nextCard, 350);
+}
+
+/* ================= STATS VIEW ================= */
+function showView(v){
+  document.getElementById("studyview").style.display = v === "study" ? "" : "none";
+  document.getElementById("statsview").style.display = v === "stats" ? "block" : "none";
+  document.getElementById("tabStudy").classList.toggle("active", v === "study");
+  document.getElementById("tabStats").classList.toggle("active", v === "stats");
+  if(v === "stats") renderStats();
+}
+function barColor(pct){ return pct >= 75 ? "var(--green)" : pct >= 45 ? "var(--medium)" : "var(--red)"; }
+function renderStats(){
+  const seen = Object.values(S.cards).filter(c => c.seen > 0 || c.guessRight + c.guessWrong > 0).length;
+  const mastered = Object.values(S.cards).filter(c => c.box >= 4).length;
+  const attempts = Object.values(S.topics).reduce((a,t) => a + t.attempts, 0);
+  const correct = Object.values(S.topics).reduce((a,t) => a + t.correct, 0);
+
+  let html = "<div class='statgrid'>" +
+    stat(S.xp, "Total XP") + stat("Lv " + levelOf(S.xp), "Level") +
+    stat(S.streak + " 🔥", "Day streak") +
+    stat(seen + "/" + PROBLEMS.length, "Cards studied") +
+    stat(mastered, "Mastered") +
+    stat(attempts ? Math.round(100*correct/attempts) + "%" : "—", "Guess accuracy") +
+    "</div>";
+
+  // ----- per-algorithm recognition -----
+  html += "<h3 class='secttl'>🧠 Pattern recognition by algorithm</h3>" +
+    "<p class='sectsub'>How often you correctly identify each pattern before flipping. Practice the red ones!</p>";
+  const rows = TOPICS.map(t => {
+    const ts = S.topics[t] || { attempts:0, correct:0 };
+    return { t, ...ts, pct: ts.attempts ? Math.round(100*ts.correct/ts.attempts) : null };
+  }).sort((a,b) => (a.pct ?? 101) - (b.pct ?? 101));
+  const attempted = rows.filter(r => r.pct !== null);
+  if(!attempted.length) html += "<div class='emptymsg'>No guesses yet — go study and your recognition scores will appear here.</div>";
+  attempted.forEach(r => {
+    html += "<div class='topicrow'><span class='tname'>" + r.t + "</span>" +
+      "<div class='tbar'><div class='tfill' style='width:" + r.pct + "%;background:" + barColor(r.pct) + "'></div></div>" +
+      "<span class='tpct'>" + r.pct + "% (" + r.correct + "/" + r.attempts + ")</span></div>";
+  });
+  const untried = rows.filter(r => r.pct === null);
+  if(untried.length) html += "<p class='sectsub' style='margin-top:10px'>Not yet attempted: " + untried.map(r => r.t).join(", ") + "</p>";
+
+  // ----- per-topic mastery -----
+  html += "<h3 class='secttl'>📚 Mastery by topic</h3>" +
+    "<p class='sectsub'>Based on your self-ratings (Got it / Struggled / No clue) across each topic's cards.</p>";
+  TOPICS.forEach(t => {
+    const probs = PROBLEMS.filter(p => p.topic === t);
+    const pts = probs.reduce((a,p) => a + (S.cards[p.id] ? S.cards[p.id].box : 0), 0);
+    const pct = Math.round(100 * pts / (probs.length * 5));
+    html += "<div class='topicrow'><span class='tname'>" + t + "</span>" +
+      "<div class='tbar'><div class='tfill' style='width:" + pct + "%;background:" + barColor(pct) + "'></div></div>" +
+      "<span class='tpct'>" + pct + "% · " + probs.length + " cards</span></div>";
+  });
+  document.getElementById("statsview").innerHTML = html;
+}
+function stat(v, l){ return "<div class='bigstat'><div class='v'>" + v + "</div><div class='l'>" + l + "</div></div>"; }
+
+/* ================= TOAST ================= */
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 1400);
+}
+
+/* ================= CONFETTI ================= */
+const cv = document.getElementById("confetti"), ctx = cv.getContext("2d");
+let parts = [], animating = false;
+function confetti(n){
+  cv.width = innerWidth; cv.height = innerHeight;
+  const colors = ["#a78bfa","#f472b6","#fbbf24","#22c55e","#60a5fa","#f87171"];
+  for(let i = 0; i < n; i++){
+    parts.push({ x: innerWidth/2 + (Math.random()-.5)*300, y: innerHeight*0.35,
+      vx: (Math.random()-.5)*11, vy: -Math.random()*11 - 3,
+      s: Math.random()*7 + 4, c: colors[i % colors.length], r: Math.random()*Math.PI, vr: (Math.random()-.5)*.3, life: 90 + Math.random()*40 });
+  }
+  if(!animating){ animating = true; tick(); }
+}
+function tick(){
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  parts = parts.filter(p => p.life > 0);
+  parts.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.vy += .32; p.r += p.vr; p.life--;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+    ctx.globalAlpha = Math.min(1, p.life/40);
+    ctx.fillStyle = p.c; ctx.fillRect(-p.s/2, -p.s/2, p.s, p.s*.6);
+    ctx.restore();
+  });
+  if(parts.length) requestAnimationFrame(tick); else animating = false;
+}
+
+/* ================= SOUNDS (WebAudio, no files) ================= */
+let AC;
+function beep(freq, t0, dur, type, vol){
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, AC.currentTime + t0);
+  g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + t0 + dur);
+  o.connect(g); g.connect(AC.destination);
+  o.start(AC.currentTime + t0); o.stop(AC.currentTime + t0 + dur);
+}
+function sound(kind){
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if(kind === "correct"){ beep(523,0,.12,"sine",.18); beep(659,.09,.12,"sine",.18); beep(784,.18,.2,"sine",.18); }
+    if(kind === "wrong"){ beep(196,0,.25,"sawtooth",.08); }
+    if(kind === "level"){ [523,659,784,1047,1319].forEach((f,i) => beep(f, i*.09, .25, "triangle", .16)); }
+  } catch(e){}
+}
+
+/* ================= INIT ================= */
+const tf = document.getElementById("topicFilter");
+TOPICS.forEach(t => { const o = document.createElement("option"); o.value = o.textContent = t; tf.appendChild(o); });
+renderHeader();
+rebuildDeck();
+shuffleDeck();
+</script>
+</body>
+</html>
