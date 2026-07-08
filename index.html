@@ -3,131 +3,263 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>whatCode — Pattern Recognition Trainer</title>
+<title>whatCode ☕ pattern practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Lora:ital,wght@0,400;0,600;1,400;1,500&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0d1117; --bg2:#161b22; --card:#1c2333; --card2:#232b3e;
-  --border:#2d3748; --text:#e6edf3; --muted:#8b949e;
-  --accent:#7c3aed; --accent2:#a78bfa; --green:#22c55e; --red:#ef4444;
-  --gold:#fbbf24; --easy:#22c55e; --medium:#f59e0b; --hard:#ef4444;
+  --paper:#e7dfcd;        /* room */
+  --paper2:#ded4bd;       /* shelves */
+  --card:#f3ecda;         /* index card */
+  --ink:#453a2f;          /* coffee ink */
+  --faded:#8a7b66;        /* pencil */
+  --rust:#b05c34;         /* terracotta */
+  --sage:#6d8a5b;         /* plant */
+  --mustard:#c0912e;
+  --brick:#a34a32;
+  --line:#c9bda2;         /* card edges */
+  --rule:#d8cbb0;         /* ruled lines */
+  --margin:#d98d7e;       /* red margin line */
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;min-height:100vh}
-button{font-family:inherit;cursor:pointer;border:none}
-/* ---------- header ---------- */
-header{display:flex;align-items:center;gap:16px;padding:14px 22px;background:var(--bg2);border-bottom:1px solid var(--border);flex-wrap:wrap;position:sticky;top:0;z-index:10}
-.logo{font-size:1.35rem;font-weight:800;background:linear-gradient(90deg,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:-.5px}
-.statchip{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:5px 14px;font-weight:700;font-size:.9rem}
-.statchip small{color:var(--muted);font-weight:500}
-#xpwrap{flex:1;min-width:160px;max-width:340px}
-.xpbar{height:10px;background:var(--card);border-radius:6px;overflow:hidden;border:1px solid var(--border)}
-.xpfill{height:100%;background:linear-gradient(90deg,var(--accent),#f472b6);border-radius:6px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
-.xplabel{font-size:.72rem;color:var(--muted);margin-top:3px;display:flex;justify-content:space-between}
-.tabs{display:flex;gap:8px;margin-left:auto}
-.tab{background:var(--card);color:var(--muted);border:1px solid var(--border);padding:7px 18px;border-radius:10px;font-weight:700;font-size:.9rem}
-.tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-/* ---------- controls ---------- */
-#controls{display:flex;gap:10px;padding:16px 22px;flex-wrap:wrap;align-items:center;max-width:980px;margin:0 auto}
-select{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:8px 12px;font-size:.9rem;font-family:inherit}
-.ctlbtn{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:8px 14px;font-size:.9rem;font-weight:600}
-.ctlbtn:hover{border-color:var(--accent2)}
-#deckinfo{color:var(--muted);font-size:.85rem;margin-left:auto}
-/* ---------- card ---------- */
-#stage{max-width:760px;margin:6px auto 40px;padding:0 18px}
-.scene{perspective:1400px}
-.flashcard{position:relative;width:100%;min-height:480px;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.4,.1,.2,1)}
+html{background:var(--paper)}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Lora',Georgia,'Times New Roman',serif;
+  min-height:100vh;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+/* faint paper grain */
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.5;
+  background-image:radial-gradient(rgba(120,100,70,.06) 1px, transparent 1.2px);
+  background-size:5px 7px;
+}
+/* rain on the window, above everything, barely there */
+#rain{position:fixed;inset:0;pointer-events:none;z-index:60}
+/* ---------- header : the counter ---------- */
+header{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:12px 20px;
+  background:var(--paper2);
+  border-bottom:3px double var(--line);
+}
+.logo{
+  font-family:'Fraunces',Georgia,serif;
+  font-size:1.5rem;letter-spacing:1px;
+  display:flex;align-items:end;gap:4px;
+}
+/* coffee cup + steam */
+.cup{position:relative;font-size:1.2rem;line-height:1}
+.steam{position:absolute;left:50%;bottom:105%;width:2px;height:11px;border-radius:2px;background:rgba(120,105,85,.5);animation:steam 2.6s infinite ease-in-out;opacity:0}
+.steam.s2{left:32%;animation-delay:.9s;height:9px}
+.steam.s3{left:68%;animation-delay:1.7s;height:8px}
+@keyframes steam{
+  0%{opacity:0;transform:translateY(3px) scaleY(.6) rotate(0deg)}
+  30%{opacity:.8}
+  100%{opacity:0;transform:translateY(-9px) scaleY(1.3) rotate(8deg)}
+}
+.tag{
+  font-size:.82rem;padding:4px 12px;position:relative;
+  background:var(--card);border:1.5px solid var(--ink);
+  border-radius:2px 8px 3px 7px;
+  box-shadow:2px 2px 0 rgba(69,58,47,.25);
+}
+.tag b{font-size:.95rem}
+#xpwrap{flex:1;min-width:150px;max-width:300px}
+.xpbar{height:12px;border:1.5px solid var(--ink);border-radius:2px 6px 3px 5px;background:var(--card);padding:1.5px}
+.xpfill{height:100%;background:var(--rust);border-radius:1px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.xplabel{font-size:.68rem;color:var(--faded);margin-top:2px;display:flex;justify-content:space-between}
+.tabs{display:flex;gap:6px;margin-left:auto}
+.tab{
+  font-family:'Fraunces',Georgia,serif;font-size:.9rem;padding:6px 16px;
+  border:1.5px solid var(--ink);border-radius:6px 2px 7px 3px;background:var(--card);
+  box-shadow:2px 2px 0 rgba(69,58,47,.25);transition:transform .12s;
+}
+.tab:hover{transform:translate(-1px,-1px)}
+.tab.active{background:var(--ink);color:var(--card);box-shadow:none;transform:translate(1px,1px)}
+.ambient{font-size:1rem;padding:5px 9px;border:1.5px dashed var(--faded);border-radius:50%;opacity:.75}
+.ambient.on{border-style:solid;border-color:var(--ink);opacity:1;background:var(--card)}
+/* ---------- controls : little drawer ---------- */
+#controls{display:flex;gap:9px;padding:16px 20px 4px;flex-wrap:wrap;align-items:center;max-width:860px;margin:0 auto;position:relative;z-index:5}
+select{
+  background:var(--card);color:var(--ink);border:1.5px solid var(--ink);
+  border-radius:3px 7px 2px 6px;padding:7px 10px;font-size:.85rem;font-family:inherit;
+  box-shadow:2px 2px 0 rgba(69,58,47,.2);
+}
+.ctlbtn{
+  border:1.5px solid var(--ink);border-radius:7px 3px 6px 2px;background:var(--card);
+  padding:7px 12px;font-size:.85rem;box-shadow:2px 2px 0 rgba(69,58,47,.2);transition:transform .12s;
+}
+.ctlbtn:hover{transform:translate(-1px,-1px)}
+.ctlbtn.armed{background:var(--brick);color:var(--card);border-color:var(--brick)}
+#deckinfo{color:var(--faded);font-size:.8rem;margin-left:auto;font-style:italic}
+/* ---------- the index card ---------- */
+#stage{max-width:720px;margin:18px auto 50px;padding:0 16px;position:relative;z-index:5}
+.scene{perspective:1500px}
+.flashcard{
+  position:relative;width:100%;min-height:500px;
+  transform-style:preserve-3d;transition:transform .65s cubic-bezier(.35,.1,.2,1);
+  animation:settle .5s ease-out;
+}
+@keyframes settle{from{transform:translateY(14px) rotate(1.2deg);opacity:0}to{transform:none;opacity:1}}
 .flashcard.flipped{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--border);border-radius:22px;padding:26px 30px;display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(0,0,0,.45);overflow-y:auto}
-.face.back{transform:rotateY(180deg)}
-.cardtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.lcnum{color:var(--muted);font-weight:700;font-size:.95rem}
-.probname{font-size:1.45rem;font-weight:800;line-height:1.2}
-.badge{padding:3px 12px;border-radius:14px;font-size:.75rem;font-weight:800}
-.badge.Easy{background:rgba(34,197,94,.15);color:var(--easy)}
-.badge.Medium{background:rgba(245,158,11,.15);color:var(--medium)}
-.badge.Hard{background:rgba(239,68,68,.15);color:var(--hard)}
-.desc{font-size:1.02rem;line-height:1.6;color:#c9d4e0;margin-bottom:14px}
-.companies{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
-.co{font-size:.72rem;background:rgba(124,58,237,.14);color:var(--accent2);padding:3px 10px;border-radius:12px;font-weight:600}
-.hintbtn{align-self:flex-start;background:rgba(251,191,36,.12);color:var(--gold);border:1px dashed rgba(251,191,36,.5);border-radius:10px;padding:8px 16px;font-weight:700;font-size:.88rem;margin-bottom:14px}
-.hintbox{background:rgba(251,191,36,.08);border-left:3px solid var(--gold);border-radius:8px;padding:10px 14px;font-size:.92rem;color:#e8d9a8;margin-bottom:14px;display:none;font-family:Consolas,monospace}
-.guesslabel{font-weight:800;font-size:.95rem;margin:4px 0 10px;color:var(--accent2)}
-#options{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.opt{background:var(--bg2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px 8px;font-weight:600;font-size:.85rem;transition:all .15s}
-.opt:hover{border-color:var(--accent2);transform:translateY(-1px)}
-.opt.correct{background:rgba(34,197,94,.2);border-color:var(--green);color:var(--green)}
-.opt.wrong{background:rgba(239,68,68,.2);border-color:var(--red);color:var(--red);animation:shake .35s}
-.opt:disabled{cursor:default;opacity:.85}
+.face{
+  position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  background:
+    linear-gradient(var(--rule) 1px, transparent 1px) 0 30px/100% 30px, /* ruled lines */
+    var(--card);
+  border:1.5px solid var(--line);
+  border-radius:3px;
+  padding:30px 26px 24px 44px;
+  display:flex;flex-direction:column;overflow-y:auto;
+  box-shadow:0 6px 18px rgba(80,65,45,.28), 0 1px 0 rgba(255,255,255,.5) inset;
+  transform:rotate(-.4deg);
+}
+.face::before{ /* red margin line */
+  content:"";position:absolute;top:0;bottom:0;left:30px;width:1.5px;background:var(--margin);opacity:.7;
+}
+.face.back{transform:rotateY(180deg) rotate(.4deg)}
+/* washi tape */
+.face::after{
+  content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%) rotate(-2deg);
+  width:96px;height:22px;background:rgba(176,92,52,.35);
+  border-left:1px dashed rgba(255,255,255,.5);border-right:1px dashed rgba(255,255,255,.5);
+}
+.cardtop{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.lcnum{color:var(--faded);font-size:.85rem}
+.probname{font-family:'Fraunces',Georgia,serif;font-size:1.35rem;line-height:1.25}
+.badge{font-size:.72rem;font-weight:700;padding:2px 10px;border:1.5px solid;border-radius:8px 3px 9px 2px;background:transparent}
+.badge.Easy{color:var(--sage);border-color:var(--sage)}
+.badge.Medium{color:var(--mustard);border-color:var(--mustard)}
+.badge.Hard{color:var(--brick);border-color:var(--brick)}
+.desc{font-size:.95rem;line-height:30px;margin-bottom:8px} /* sits on the ruled lines */
+.companies{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.co{font-size:.68rem;color:var(--faded);border:1px solid var(--rule);border-radius:2px;padding:1px 8px;background:rgba(255,255,255,.35)}
+.hintbtn{
+  align-self:flex-start;font-family:'Lora',Georgia,serif;font-style:italic;font-size:.9rem;color:var(--rust);
+  border-bottom:1.5px dashed var(--rust);padding:0 2px 1px;margin-bottom:12px;transition:transform .15s;
+}
+.hintbtn:hover{transform:rotate(-1.5deg) scale(1.04)}
+.hintbox{
+  display:none;background:rgba(192,145,46,.12);border:1px dashed var(--mustard);border-radius:2px;
+  padding:9px 12px;font-size:.85rem;margin-bottom:12px;font-family:'Courier Prime',monospace;
+}
+.guesslabel{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:1.02rem;color:var(--ink);margin:2px 0 8px}
+#options{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.opt{
+  font-family:'Courier Prime','Courier New',monospace;
+  border:1.5px solid var(--ink);border-radius:6px 2px 7px 3px;background:rgba(255,255,255,.4);
+  padding:9px 6px;font-size:.8rem;box-shadow:2px 2px 0 rgba(69,58,47,.18);
+  transition:transform .12s, background .15s;
+}
+.opt:hover{transform:translate(-1px,-1px) rotate(-.5deg);background:rgba(255,255,255,.7)}
+.opt.correct{background:var(--sage);color:var(--card);border-color:var(--sage);box-shadow:none}
+.opt.wrong{background:var(--brick);color:var(--card);border-color:var(--brick);animation:shake .35s;box-shadow:none}
+.opt:disabled{cursor:default}
 @keyframes shake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
-#guessresult{margin-top:12px;font-weight:800;min-height:24px;font-size:.95rem}
-.flipbtn{margin-top:auto;background:linear-gradient(90deg,var(--accent),#9333ea);color:#fff;border-radius:12px;padding:13px;font-weight:800;font-size:1rem;width:100%;letter-spacing:.3px}
-.flipbtn:hover{filter:brightness(1.15)}
+#guessresult{margin-top:10px;min-height:26px;font-family:'Lora',Georgia,serif;font-style:italic;font-weight:500;font-size:.95rem}
+.flipbtn{
+  margin-top:auto;font-family:'Fraunces',Georgia,serif;font-size:1rem;letter-spacing:.5px;
+  border:2px solid var(--ink);border-radius:3px 10px 4px 9px;background:var(--ink);color:var(--card);
+  padding:12px;width:100%;box-shadow:3px 3px 0 rgba(69,58,47,.3);transition:transform .12s;
+}
+.flipbtn:hover{transform:translate(-1px,-1px)}
 /* back of card */
-.patterntag{display:inline-block;background:linear-gradient(90deg,var(--accent),#db2777);color:#fff;padding:6px 18px;border-radius:16px;font-weight:800;font-size:1rem;margin-right:8px}
-.subtag{display:inline-block;background:var(--bg2);border:1px solid var(--border);color:var(--accent2);padding:6px 14px;border-radius:16px;font-weight:700;font-size:.85rem}
-.backsec{margin-top:14px}
-.backsec h4{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:6px}
-.approach{font-size:.96rem;line-height:1.6;color:#c9d4e0}
-pre.pseudo{background:#0b0f16;border:1px solid var(--border);border-radius:12px;padding:14px 16px;font-family:Consolas,'Courier New',monospace;font-size:.88rem;line-height:1.55;color:#9fe8b8;overflow-x:auto;white-space:pre-wrap}
-.cx{display:flex;gap:14px;font-family:Consolas,monospace;font-size:.9rem}
-.cx span{background:var(--bg2);border:1px solid var(--border);padding:5px 12px;border-radius:8px;color:#93c5fd}
-a.lclink{color:var(--accent2);font-size:.85rem;text-decoration:none;font-weight:600}
-a.lclink:hover{text-decoration:underline}
-.ratebtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:auto;padding-top:16px}
-.rate{border-radius:12px;padding:13px 6px;font-weight:800;font-size:.92rem;color:#fff}
-.rate small{display:block;font-weight:500;font-size:.7rem;opacity:.85;margin-top:2px}
-.rate.no{background:#7f1d1d}.rate.no:hover{background:#991b1b}
-.rate.hard{background:#78350f}.rate.hard:hover{background:#92400e}
-.rate.easy{background:#14532d}.rate.easy:hover{background:#166534}
-/* toast + fx */
-#toast{position:fixed;top:74px;left:50%;transform:translateX(-50%) scale(.9);background:linear-gradient(90deg,var(--accent),#db2777);color:#fff;font-weight:800;padding:10px 26px;border-radius:24px;opacity:0;pointer-events:none;transition:all .3s;z-index:99;box-shadow:0 8px 30px rgba(124,58,237,.5)}
-#toast.show{opacity:1;transform:translateX(-50%) scale(1)}
-#confetti{position:fixed;inset:0;pointer-events:none;z-index:98}
-/* ---------- stats ---------- */
-#statsview{max-width:860px;margin:10px auto 60px;padding:0 20px;display:none}
-.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:26px}
-.bigstat{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;text-align:center}
-.bigstat .v{font-size:1.9rem;font-weight:800;background:linear-gradient(90deg,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
-.bigstat .l{color:var(--muted);font-size:.8rem;margin-top:4px}
-h3.secttl{margin:26px 0 6px;font-size:1.05rem}
-p.sectsub{color:var(--muted);font-size:.84rem;margin-bottom:14px}
-.topicrow{display:flex;align-items:center;gap:12px;margin-bottom:10px}
-.topicrow .tname{width:190px;font-size:.88rem;font-weight:600;flex-shrink:0}
-.tbar{flex:1;height:14px;background:var(--card);border-radius:8px;overflow:hidden;border:1px solid var(--border)}
-.tfill{height:100%;border-radius:8px;transition:width .6s}
-.tpct{width:110px;text-align:right;font-size:.8rem;color:var(--muted);flex-shrink:0}
-.emptymsg{color:var(--muted);font-style:italic;padding:12px 0}
+.patterntag{
+  display:inline-block;font-family:'Fraunces',Georgia,serif;font-size:1.05rem;
+  border:2px solid var(--rust);color:var(--rust);border-radius:9px 3px 10px 4px;
+  padding:5px 16px;margin-right:8px;transform:rotate(-1.2deg);background:rgba(176,92,52,.08);
+}
+.subtag{display:inline-block;font-size:.78rem;color:var(--faded);border:1px dashed var(--faded);border-radius:2px;padding:4px 10px}
+.backsec{margin-top:13px}
+.backsec h4{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:.85rem;text-transform:uppercase;letter-spacing:1px;color:var(--rust);margin-bottom:4px}
+.approach{font-size:.9rem;line-height:1.6}
+pre.pseudo{
+  background:rgba(69,58,47,.06);border:1px solid var(--rule);border-left:3px solid var(--rust);
+  border-radius:2px;padding:12px 14px;font-family:'Courier Prime',monospace;font-size:.84rem;
+  line-height:1.55;overflow-x:auto;white-space:pre-wrap;
+}
+.cx{display:flex;gap:10px;font-size:.84rem}
+.cx span{border:1px solid var(--rule);background:rgba(255,255,255,.4);padding:4px 10px;border-radius:2px}
+a.lclink{color:var(--rust);font-size:.82rem;font-weight:700}
+.ratebtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:auto;padding-top:14px}
+.rate{
+  border:1.5px solid var(--ink);border-radius:7px 3px 8px 2px;padding:11px 4px;
+  font-size:.85rem;font-weight:700;background:var(--card);box-shadow:2px 2px 0 rgba(69,58,47,.22);
+  transition:transform .12s;
+}
+.rate:hover{transform:translate(-1px,-1px)}
+.rate small{display:block;font-weight:400;font-size:.66rem;color:var(--faded);margin-top:2px}
+.rate.no{color:var(--brick);border-color:var(--brick)}
+.rate.hard{color:var(--mustard);border-color:var(--mustard)}
+.rate.easy{color:var(--sage);border-color:var(--sage)}
+/* toast : receipt */
+#toast{
+  position:fixed;top:70px;left:50%;transform:translateX(-50%) translateY(-8px) rotate(-1deg);
+  background:var(--card);color:var(--ink);border:1.5px dashed var(--faded);
+  font-family:'Fraunces',Georgia,serif;padding:8px 22px;opacity:0;pointer-events:none;
+  transition:all .3s;z-index:70;box-shadow:0 4px 14px rgba(80,65,45,.3);font-size:.95rem;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0) rotate(-1deg)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:65}
+/* ---------- stats : pinboard ---------- */
+#statsview{max-width:820px;margin:14px auto 60px;padding:0 18px;display:none;position:relative;z-index:5}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:13px;margin-bottom:10px}
+.bigstat{
+  background:var(--card);border:1.5px solid var(--line);border-radius:3px;padding:15px 8px;text-align:center;
+  box-shadow:0 4px 10px rgba(80,65,45,.2);position:relative;
+}
+.bigstat:nth-child(odd){transform:rotate(-.7deg)}
+.bigstat:nth-child(even){transform:rotate(.6deg)}
+.bigstat::before{content:"";position:absolute;top:-5px;left:50%;transform:translateX(-50%);width:9px;height:9px;border-radius:50%;background:var(--rust);box-shadow:0 1px 2px rgba(0,0,0,.35)}
+.bigstat .v{font-family:'Fraunces',Georgia,serif;font-size:1.55rem;color:var(--rust)}
+.bigstat .l{color:var(--faded);font-size:.72rem;margin-top:3px}
+h3.secttl{font-family:'Fraunces',Georgia,serif;margin:30px 0 2px;font-size:1.1rem}
+p.sectsub{color:var(--faded);font-size:.8rem;margin-bottom:12px;font-style:italic}
+.topicrow{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.topicrow .tname{width:180px;font-size:.82rem;flex-shrink:0}
+.tbar{flex:1;height:13px;border:1.5px solid var(--ink);border-radius:2px 5px 2px 5px;background:var(--card);padding:1.5px}
+.tfill{height:100%;border-radius:1px;transition:width .6s}
+.tpct{width:105px;text-align:right;font-size:.74rem;color:var(--faded);flex-shrink:0}
+.emptymsg{color:var(--faded);font-style:italic;padding:10px 0}
+footer{position:relative;z-index:5;text-align:center;color:var(--faded);font-size:.72rem;padding:0 0 26px;font-style:italic}
 @media(max-width:640px){
-  .flashcard{min-height:560px}
-  .tabs{margin-left:0;width:100%}
-  .topicrow .tname{width:130px;font-size:.78rem}
+  .flashcard{min-height:580px}
+  .tabs{margin-left:0}
+  .topicrow .tname{width:120px;font-size:.72rem}
+  .face{padding-left:38px}
 }
 </style>
 </head>
 <body>
+<canvas id="rain"></canvas>
 <header>
-  <div class="logo">⚡ whatCode</div>
-  <div class="statchip" title="Study on consecutive days to grow your streak">🔥 <span id="streak">0</span> <small>streak</small></div>
-  <div class="statchip">🏆 <small>Lv</small> <span id="level">1</span></div>
+  <div class="logo"><span class="cup">☕<span class="steam"></span><span class="steam s2"></span><span class="steam s3"></span></span> whatCode</div>
+  <div class="tag" title="Study on consecutive days">🔥 <b id="streak">0</b> streak</div>
+  <div class="tag">lv.<b id="level">1</b></div>
   <div id="xpwrap">
     <div class="xpbar"><div class="xpfill" id="xpfill" style="width:0%"></div></div>
-    <div class="xplabel"><span id="xptext">0 XP</span><span id="xpnext"></span></div>
+    <div class="xplabel"><span id="xptext">0 xp</span><span id="xpnext"></span></div>
   </div>
   <div class="tabs">
-    <button class="tab active" id="tabStudy" onclick="showView('study')">Study</button>
-    <button class="tab" id="tabStats" onclick="showView('stats')">Stats</button>
+    <button class="ambient" id="rainbtn" onclick="toggleRainSound()" title="rain sounds on/off">🌧</button>
+    <button class="tab active" id="tabStudy" onclick="showView('study')">study</button>
+    <button class="tab" id="tabStats" onclick="showView('stats')">stats</button>
   </div>
 </header>
 
 <div id="studyview">
   <div id="controls">
-    <select id="topicFilter" onchange="rebuildDeck()"><option value="all">All patterns</option></select>
+    <select id="topicFilter" onchange="rebuildDeck()"><option value="all">all patterns</option></select>
     <select id="diffFilter" onchange="rebuildDeck()">
-      <option value="all">All difficulties</option>
+      <option value="all">all difficulties</option>
       <option>Easy</option><option>Medium</option><option>Hard</option>
     </select>
-    <button class="ctlbtn" onclick="toggleWeak()" id="weakbtn" title="Only problems you rated 'No clue' / 'Struggled' or guessed wrong">🎯 Weak spots</button>
-    <button class="ctlbtn" onclick="shuffleDeck()">🔀 Shuffle</button>
+    <button class="ctlbtn" onclick="toggleWeak()" id="weakbtn" title="only the ones you keep missing">🎯 weak spots</button>
+    <button class="ctlbtn" onclick="shuffleDeck()">🔀 shuffle</button>
     <span id="deckinfo"></span>
   </div>
   <div id="stage">
@@ -141,6 +273,7 @@ p.sectsub{color:var(--muted);font-size:.84rem;margin-bottom:14px}
 </div>
 
 <div id="statsview"></div>
+<footer>a quiet place to learn patterns · progress saved in this browser</footer>
 <div id="toast"></div>
 <canvas id="confetti"></canvas>
 
@@ -157,16 +290,16 @@ function cardState(id){ if(!S.cards[id]) S.cards[id] = { box:0, seen:0, gotIt:0,
 function topicState(t){ if(!S.topics[t]) S.topics[t] = { attempts:0, correct:0 }; return S.topics[t]; }
 
 /* ================= XP / LEVELS ================= */
-const levelFloor = lv => 50 * (lv-1) * lv;           // xp needed to REACH level lv
+const levelFloor = lv => 50 * (lv-1) * lv;
 function levelOf(xp){ let lv = 1; while(xp >= levelFloor(lv+1)) lv++; return lv; }
 function addXP(n){
   const before = levelOf(S.xp);
   S.xp += n; save();
-  toast("+" + n + " XP");
+  toast("+" + n + " xp");
   const after = levelOf(S.xp);
   renderHeader();
   if(after > before){
-    setTimeout(() => { toast("🎉 LEVEL " + after + "!"); confetti(160); sound("level"); }, 700);
+    setTimeout(() => { toast("☕ level " + after + " — next round's on the house"); confetti(140); sound("level"); }, 700);
   }
 }
 function renderHeader(){
@@ -174,8 +307,8 @@ function renderHeader(){
   document.getElementById("level").textContent = lv;
   document.getElementById("streak").textContent = S.streak;
   document.getElementById("xpfill").style.width = (100 * (S.xp - lo) / (hi - lo)) + "%";
-  document.getElementById("xptext").textContent = S.xp + " XP";
-  document.getElementById("xpnext").textContent = (hi - S.xp) + " to Lv" + (lv+1);
+  document.getElementById("xptext").textContent = S.xp + " xp";
+  document.getElementById("xpnext").textContent = (hi - S.xp) + " to lv." + (lv+1);
 }
 
 /* ================= STREAK ================= */
@@ -185,7 +318,7 @@ function touchStreak(){
   const yesterday = new Date(Date.now() - 864e5).toDateString();
   S.streak = (S.lastDay === yesterday) ? S.streak + 1 : 1;
   S.lastDay = today; save(); renderHeader();
-  if(S.streak > 1) setTimeout(() => toast("🔥 " + S.streak + "-day streak!"), 1200);
+  if(S.streak > 1) setTimeout(() => toast("🔥 " + S.streak + " days in a row"), 1200);
 }
 
 /* ================= DECK ================= */
@@ -198,7 +331,6 @@ function rebuildDeck(){
     (d === "all" || p.diff === d) &&
     (!weakOnly || isWeak(p.id))
   );
-  // unseen & low-mastery cards first, mastered ones last
   deck.sort((a,b) => (cardState(a.id).box - cardState(b.id).box) || Math.random() - .5);
   idx = 0;
   renderCard();
@@ -206,8 +338,7 @@ function rebuildDeck(){
 function isWeak(id){ const c = S.cards[id]; return c && (c.box <= 1 && c.seen > 0 || c.guessWrong > c.guessRight); }
 function toggleWeak(){
   weakOnly = !weakOnly;
-  document.getElementById("weakbtn").style.borderColor = weakOnly ? "var(--red)" : "var(--border)";
-  document.getElementById("weakbtn").style.color = weakOnly ? "var(--red)" : "var(--text)";
+  document.getElementById("weakbtn").classList.toggle("armed", weakOnly);
   rebuildDeck();
 }
 function shuffleDeck(){ deck.sort(() => Math.random() - .5); idx = 0; renderCard(); }
@@ -219,47 +350,47 @@ function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/
 function renderCard(){
   const card = document.getElementById("card");
   card.classList.remove("flipped");
+  card.style.animation = "none"; card.offsetHeight; card.style.animation = ""; // replay settle
   guessed = false;
   const info = document.getElementById("deckinfo");
   if(!deck.length){
-    document.getElementById("front").innerHTML = "<div class='desc' style='margin:auto;text-align:center'>No cards match these filters" + (weakOnly ? " — no weak spots here. Nice! 🎉" : ".") + "</div>";
+    document.getElementById("front").innerHTML = "<div class='desc' style='margin:auto;text-align:center'>nothing matches these filters" + (weakOnly ? " — no weak spots here. nice. ☕" : ".") + "</div>";
     document.getElementById("back").innerHTML = "";
     info.textContent = "0 cards";
     return;
   }
   const p = deck[idx];
-  info.textContent = "Card " + (idx+1) + " / " + deck.length;
+  info.textContent = "card " + (idx+1) + " of " + deck.length;
 
-  // --- options: correct topic + 9 decoys, shuffled ---
   const decoys = TOPICS.filter(t => t !== p.topic).sort(() => Math.random() - .5).slice(0, 9);
   const opts = [p.topic, ...decoys].sort(() => Math.random() - .5);
 
   document.getElementById("front").innerHTML =
     "<div class='cardtop'><span class='lcnum'>#" + p.num + "</span>" +
     "<span class='probname'>" + esc(p.title) + "</span>" +
-    "<span class='badge " + p.diff + "'>" + p.diff + "</span></div>" +
+    "<span class='badge " + p.diff + "'>" + p.diff.toLowerCase() + "</span></div>" +
     "<div class='desc'>" + esc(p.desc) + "</div>" +
     "<div class='companies'>" + p.companies.map(c => "<span class='co'>" + esc(c) + "</span>").join("") + "</div>" +
-    "<button class='hintbtn' onclick=\"this.nextElementSibling.style.display='block';this.style.display='none'\">💡 Show example</button>" +
+    "<button class='hintbtn' onclick=\"this.nextElementSibling.style.display='block';this.style.display='none'\">psst… need an example?</button>" +
     "<div class='hintbox'>" + esc(p.hint) + "</div>" +
-    "<div class='guesslabel'>🧠 What pattern solves this?</div>" +
+    "<div class='guesslabel'>what pattern is this? →</div>" +
     "<div id='options'>" + opts.map(o =>
        "<button class='opt' data-t=\"" + esc(o) + "\" onclick='guess(this)'>" + esc(o) + "</button>").join("") + "</div>" +
     "<div id='guessresult'></div>" +
-    "<button class='flipbtn' onclick='flip()'>Flip for answer ↻</button>";
+    "<button class='flipbtn' onclick='flip()'>flip the card ↻</button>";
 
   document.getElementById("back").innerHTML =
     "<div class='cardtop'><span class='lcnum'>#" + p.num + "</span>" +
     "<span class='probname'>" + esc(p.title) + "</span></div>" +
     "<div><span class='patterntag'>" + esc(p.topic) + "</span><span class='subtag'>" + esc(p.sub) + "</span></div>" +
-    "<div class='backsec'><h4>Approach</h4><div class='approach'>" + esc(p.approach) + "</div></div>" +
-    "<div class='backsec'><h4>Pseudocode</h4><pre class='pseudo'>" + esc(p.pseudo) + "</pre></div>" +
-    "<div class='backsec'><h4>Complexity</h4><div class='cx'><span>⏱ " + esc(p.time) + "</span><span>💾 " + esc(p.space) + "</span></div></div>" +
-    "<div class='backsec'><a class='lclink' href='" + p.url + "' target='_blank'>Solve it on LeetCode ↗</a></div>" +
+    "<div class='backsec'><h4>the idea</h4><div class='approach'>" + esc(p.approach) + "</div></div>" +
+    "<div class='backsec'><h4>pseudocode</h4><pre class='pseudo'>" + esc(p.pseudo) + "</pre></div>" +
+    "<div class='backsec'><h4>cost</h4><div class='cx'><span>time " + esc(p.time) + "</span><span>space " + esc(p.space) + "</span></div></div>" +
+    "<div class='backsec'><a class='lclink' href='" + p.url + "' target='_blank'>solve it on leetcode ↗</a></div>" +
     "<div class='ratebtns'>" +
-      "<button class='rate no' onclick='rate(0)'>😵 No clue<small>see it again soon</small></button>" +
-      "<button class='rate hard' onclick='rate(1)'>😅 Struggled<small>+5 XP</small></button>" +
-      "<button class='rate easy' onclick='rate(2)'>😎 Got it!<small>+10 XP</small></button>" +
+      "<button class='rate no' onclick='rate(0)'>no clue<small>see it again soon</small></button>" +
+      "<button class='rate hard' onclick='rate(1)'>struggled<small>+5 xp</small></button>" +
+      "<button class='rate easy' onclick='rate(2)'>got it<small>+10 xp</small></button>" +
     "</div>";
 }
 function flip(){ document.getElementById("card").classList.toggle("flipped"); }
@@ -278,31 +409,31 @@ function guess(btn){
   const res = document.getElementById("guessresult");
   if(pick === p.topic){
     c.guessRight++; t.correct++;
-    res.textContent = "✅ Nailed it — it's " + p.topic + "!";
-    res.style.color = "var(--green)";
-    sound("correct"); confetti(60); addXP(10);
+    res.textContent = "yes!! it's " + p.topic + " ✓";
+    res.style.color = "var(--sage)";
+    sound("correct"); confetti(50); addXP(10);
   } else {
     c.guessWrong++;
     btn.classList.add("wrong");
-    res.textContent = "❌ It's actually " + p.topic + ". Flip to see why.";
-    res.style.color = "var(--red)";
-    sound("wrong"); addXP(1);
+    res.textContent = "ah, it's actually " + p.topic + ". flip it — see why.";
+    res.style.color = "var(--brick)";
+    sound("faah"); addXP(1);
   }
   save(); touchStreak();
 }
 
-/* ================= RATING (back of card) ================= */
+/* ================= RATING ================= */
 function rate(score){
   const p = deck[idx], c = cardState(p.id);
   c.seen++;
   if(score === 0){ c.box = 0; }
   if(score === 1){ c.box = Math.min(5, c.box + 1); addXP(5); }
-  if(score === 2){ c.box = Math.min(5, c.box + 2); c.gotIt++; addXP(10); sound("correct"); confetti(40); }
+  if(score === 2){ c.box = Math.min(5, c.box + 2); c.gotIt++; addXP(10); sound("correct"); confetti(36); }
   save(); touchStreak();
   setTimeout(nextCard, 350);
 }
 
-/* ================= STATS VIEW ================= */
+/* ================= STATS ================= */
 function showView(v){
   document.getElementById("studyview").style.display = v === "study" ? "" : "none";
   document.getElementById("statsview").style.display = v === "stats" ? "block" : "none";
@@ -310,7 +441,7 @@ function showView(v){
   document.getElementById("tabStats").classList.toggle("active", v === "stats");
   if(v === "stats") renderStats();
 }
-function barColor(pct){ return pct >= 75 ? "var(--green)" : pct >= 45 ? "var(--medium)" : "var(--red)"; }
+function barColor(pct){ return pct >= 75 ? "var(--sage)" : pct >= 45 ? "var(--mustard)" : "var(--brick)"; }
 function renderStats(){
   const seen = Object.values(S.cards).filter(c => c.seen > 0 || c.guessRight + c.guessWrong > 0).length;
   const mastered = Object.values(S.cards).filter(c => c.box >= 4).length;
@@ -318,33 +449,31 @@ function renderStats(){
   const correct = Object.values(S.topics).reduce((a,t) => a + t.correct, 0);
 
   let html = "<div class='statgrid'>" +
-    stat(S.xp, "Total XP") + stat("Lv " + levelOf(S.xp), "Level") +
-    stat(S.streak + " 🔥", "Day streak") +
-    stat(seen + "/" + PROBLEMS.length, "Cards studied") +
-    stat(mastered, "Mastered") +
-    stat(attempts ? Math.round(100*correct/attempts) + "%" : "—", "Guess accuracy") +
+    stat(S.xp, "total xp") + stat("lv." + levelOf(S.xp), "level") +
+    stat(S.streak + " 🔥", "day streak") +
+    stat(seen + "/" + PROBLEMS.length, "cards studied") +
+    stat(mastered, "mastered") +
+    stat(attempts ? Math.round(100*correct/attempts) + "%" : "—", "guess accuracy") +
     "</div>";
 
-  // ----- per-algorithm recognition -----
-  html += "<h3 class='secttl'>🧠 Pattern recognition by algorithm</h3>" +
-    "<p class='sectsub'>How often you correctly identify each pattern before flipping. Practice the red ones!</p>";
+  html += "<h3 class='secttl'>🧠 pattern recognition, by algorithm</h3>" +
+    "<p class='sectsub'>how often you name the pattern before flipping — practice the red ones</p>";
   const rows = TOPICS.map(t => {
     const ts = S.topics[t] || { attempts:0, correct:0 };
     return { t, ...ts, pct: ts.attempts ? Math.round(100*ts.correct/ts.attempts) : null };
   }).sort((a,b) => (a.pct ?? 101) - (b.pct ?? 101));
   const attempted = rows.filter(r => r.pct !== null);
-  if(!attempted.length) html += "<div class='emptymsg'>No guesses yet — go study and your recognition scores will appear here.</div>";
+  if(!attempted.length) html += "<div class='emptymsg'>no guesses yet — go study a little and your recognition scores show up here.</div>";
   attempted.forEach(r => {
     html += "<div class='topicrow'><span class='tname'>" + r.t + "</span>" +
       "<div class='tbar'><div class='tfill' style='width:" + r.pct + "%;background:" + barColor(r.pct) + "'></div></div>" +
       "<span class='tpct'>" + r.pct + "% (" + r.correct + "/" + r.attempts + ")</span></div>";
   });
   const untried = rows.filter(r => r.pct === null);
-  if(untried.length) html += "<p class='sectsub' style='margin-top:10px'>Not yet attempted: " + untried.map(r => r.t).join(", ") + "</p>";
+  if(untried.length) html += "<p class='sectsub' style='margin-top:8px'>not yet attempted: " + untried.map(r => r.t).join(", ") + "</p>";
 
-  // ----- per-topic mastery -----
-  html += "<h3 class='secttl'>📚 Mastery by topic</h3>" +
-    "<p class='sectsub'>Based on your self-ratings (Got it / Struggled / No clue) across each topic's cards.</p>";
+  html += "<h3 class='secttl'>📚 mastery, by topic</h3>" +
+    "<p class='sectsub'>based on your self-ratings across each topic's cards</p>";
   TOPICS.forEach(t => {
     const probs = PROBLEMS.filter(p => p.topic === t);
     const pts = probs.reduce((a,p) => a + (S.cards[p.id] ? S.cards[p.id].box : 0), 0);
@@ -367,15 +496,15 @@ function toast(msg){
   toastTimer = setTimeout(() => t.classList.remove("show"), 1400);
 }
 
-/* ================= CONFETTI ================= */
+/* ================= CONFETTI (paper bits) ================= */
 const cv = document.getElementById("confetti"), ctx = cv.getContext("2d");
 let parts = [], animating = false;
 function confetti(n){
   cv.width = innerWidth; cv.height = innerHeight;
-  const colors = ["#a78bfa","#f472b6","#fbbf24","#22c55e","#60a5fa","#f87171"];
+  const colors = ["#b05c34","#6d8a5b","#c0912e","#8a7b66","#a34a32","#d98d7e"];
   for(let i = 0; i < n; i++){
-    parts.push({ x: innerWidth/2 + (Math.random()-.5)*300, y: innerHeight*0.35,
-      vx: (Math.random()-.5)*11, vy: -Math.random()*11 - 3,
+    parts.push({ x: innerWidth/2 + (Math.random()-.5)*280, y: innerHeight*0.35,
+      vx: (Math.random()-.5)*9, vy: -Math.random()*10 - 3,
       s: Math.random()*7 + 4, c: colors[i % colors.length], r: Math.random()*Math.PI, vr: (Math.random()-.5)*.3, life: 90 + Math.random()*40 });
   }
   if(!animating){ animating = true; tick(); }
@@ -384,7 +513,7 @@ function tick(){
   ctx.clearRect(0, 0, cv.width, cv.height);
   parts = parts.filter(p => p.life > 0);
   parts.forEach(p => {
-    p.x += p.vx; p.y += p.vy; p.vy += .32; p.r += p.vr; p.life--;
+    p.x += p.vx; p.y += p.vy; p.vy += .3; p.r += p.vr; p.life--;
     ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
     ctx.globalAlpha = Math.min(1, p.life/40);
     ctx.fillStyle = p.c; ctx.fillRect(-p.s/2, -p.s/2, p.s, p.s*.6);
@@ -393,22 +522,105 @@ function tick(){
   if(parts.length) requestAnimationFrame(tick); else animating = false;
 }
 
-/* ================= SOUNDS (WebAudio, no files) ================= */
-let AC;
+/* ================= RAIN ON THE WINDOW ================= */
+const rc = document.getElementById("rain"), rctx = rc.getContext("2d");
+let drops = [], runners = [];
+function initRain(){
+  rc.width = innerWidth; rc.height = innerHeight;
+  drops = Array.from({length: 70}, () => ({
+    x: Math.random()*innerWidth, y: Math.random()*innerHeight,
+    len: 10 + Math.random()*14, sp: 3.5 + Math.random()*4, o: .1 + Math.random()*.16
+  }));
+}
+function spawnRunner(){ // a droplet sliding down the glass
+  runners.push({ x: Math.random()*innerWidth, y: -8, sp: .6 + Math.random()*.9, wob: Math.random()*6.28, size: 1.6 + Math.random()*1.6, o: .35 });
+  setTimeout(spawnRunner, 2500 + Math.random()*5000);
+}
+function rainTick(){
+  rctx.clearRect(0, 0, rc.width, rc.height);
+  rctx.lineCap = "round";
+  drops.forEach(d => {
+    rctx.strokeStyle = "rgba(110,120,135," + d.o + ")";
+    rctx.lineWidth = 1.1;
+    rctx.beginPath();
+    rctx.moveTo(d.x, d.y);
+    rctx.lineTo(d.x - 2, d.y + d.len);
+    rctx.stroke();
+    d.y += d.sp; d.x -= .5;
+    if(d.y > rc.height){ d.y = -d.len; d.x = Math.random()*(rc.width + 40); }
+  });
+  runners = runners.filter(r => r.y < rc.height + 10);
+  runners.forEach(r => {
+    r.wob += .05; r.y += r.sp; r.x += Math.sin(r.wob)*.3;
+    rctx.fillStyle = "rgba(110,125,140," + r.o + ")";
+    rctx.beginPath(); rctx.arc(r.x, r.y, r.size, 0, 6.29); rctx.fill();
+    rctx.fillStyle = "rgba(110,125,140," + r.o*.35 + ")";
+    rctx.fillRect(r.x - .7, r.y - 14, 1.4, 14); // trail
+  });
+  requestAnimationFrame(rainTick);
+}
+addEventListener("resize", initRain);
+initRain(); spawnRunner(); rainTick();
+
+/* ================= SOUNDS ================= */
+let AC, rainNode = null;
+function ac(){ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); return AC; }
 function beep(freq, t0, dur, type, vol){
-  const o = AC.createOscillator(), g = AC.createGain();
+  const a = ac(), o = a.createOscillator(), g = a.createGain();
   o.type = type; o.frequency.value = freq;
-  g.gain.setValueAtTime(vol, AC.currentTime + t0);
-  g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + t0 + dur);
-  o.connect(g); g.connect(AC.destination);
-  o.start(AC.currentTime + t0); o.stop(AC.currentTime + t0 + dur);
+  g.gain.setValueAtTime(vol, a.currentTime + t0);
+  g.gain.exponentialRampToValueAtTime(.001, a.currentTime + t0 + dur);
+  o.connect(g); g.connect(a.destination);
+  o.start(a.currentTime + t0); o.stop(a.currentTime + t0 + dur);
+}
+function faah(){ // the sad trombone. FAAAHHHH.
+  const a = ac(), t = a.currentTime, dur = 0.9;
+  [0, 7].forEach(detune => {
+    const o = a.createOscillator(), g = a.createGain(), f = a.createBiquadFilter();
+    o.type = "sawtooth";
+    o.frequency.setValueAtTime(233, t);            // Bb3
+    o.frequency.linearRampToValueAtTime(220, t + .25);  // slide...
+    o.frequency.linearRampToValueAtTime(185, t + .55);  // down...
+    o.frequency.linearRampToValueAtTime(147, t + dur);  // waaah
+    o.detune.value = detune;
+    f.type = "lowpass"; f.frequency.value = 900; f.Q.value = 4;
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.exponentialRampToValueAtTime(.14, t + .06);
+    g.gain.setValueAtTime(.14, t + dur - .25);
+    g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(f); f.connect(g); g.connect(a.destination);
+    o.start(t); o.stop(t + dur);
+  });
 }
 function sound(kind){
   try {
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    if(kind === "correct"){ beep(523,0,.12,"sine",.18); beep(659,.09,.12,"sine",.18); beep(784,.18,.2,"sine",.18); }
-    if(kind === "wrong"){ beep(196,0,.25,"sawtooth",.08); }
-    if(kind === "level"){ [523,659,784,1047,1319].forEach((f,i) => beep(f, i*.09, .25, "triangle", .16)); }
+    if(kind === "correct"){ beep(523,0,.15,"sine",.14); beep(659,.1,.15,"sine",.14); beep(784,.2,.25,"sine",.13); }
+    if(kind === "faah"){ faah(); }
+    if(kind === "level"){ [392,494,587,784].forEach((f,i) => beep(f, i*.11, .3, "triangle", .12)); }
+  } catch(e){}
+}
+/* lofi rain ambience (toggle ☔) */
+function toggleRainSound(){
+  const btn = document.getElementById("rainbtn");
+  try {
+    const a = ac();
+    if(rainNode){ rainNode.stop(); rainNode = null; btn.classList.remove("on"); return; }
+    const len = 2 * a.sampleRate;
+    const buf = a.createBuffer(1, len, a.sampleRate);
+    const d = buf.getChannelData(0);
+    let last = 0;
+    for(let i = 0; i < len; i++){ // brown-ish noise
+      const w = Math.random()*2 - 1;
+      last = (last + .02*w) / 1.02;
+      d[i] = last * 3.5;
+    }
+    const src = a.createBufferSource(); src.buffer = buf; src.loop = true;
+    const f = a.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 650;
+    const g = a.createGain(); g.gain.value = .16;
+    src.connect(f); f.connect(g); g.connect(a.destination);
+    src.start();
+    rainNode = src;
+    btn.classList.add("on");
   } catch(e){}
 }
 
@@ -420,4 +632,5 @@ rebuildDeck();
 shuffleDeck();
 </script>
 </body>
+<!-- whatCode v2 · lofi café edition -->
 </html>
